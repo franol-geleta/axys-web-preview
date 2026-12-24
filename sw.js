@@ -3,7 +3,7 @@ let state; // {key, map}
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('gate', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const readKey = async () => { const d = await db(); return new Promise((ok, no) => { const r = d.transaction('k').objectStore('k').get('key'); r.onsuccess = () => { d.close(); ok(r.result); }; r.onerror = () => no(r.error); }); };
 async function open(key, id) {
-  const r = await fetch(root + 'd/' + id);
+  const r = await fetch(root + 'd/' + id, { cache: 'no-cache' });
   if (!r.ok) throw Error('missing');
   const b = await r.arrayBuffer();
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(id) }, key, b.slice(12));
